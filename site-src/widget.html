@@ -54,7 +54,11 @@ document.getElementById('list').innerHTML=rows.length?rows.map(r=>{
   return `<li><div class="d"><b>${dd}</b><span>${MON[m-1]}</span></div><div><div class="t">${esc(r.title)}</div>${r.sub?`<div class="s">${esc(r.sub)}</div>`:''}</div><div class="right">${badge}${act}</div></li>`}).join('')
  :'<li class="empty" style="display:block">No upcoming deadlines right now.</li>';
 // Optional: lets a host page resize the frame if it listens for this message
-try{parent.postMessage({type:'nsea-widget-height',height:document.documentElement.scrollHeight},'*')}catch(e){}
+// Sends again after fonts load and whenever the list changes size, so the host frame never needs its own scroll bar.
+(function(){if(parent===self)return;
+ const send=()=>{try{const b=document.body,cs=getComputedStyle(b);parent.postMessage({type:'nsea-widget-height',height:Math.ceil(b.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))},'*')}catch(e){}};
+ send();addEventListener('load',send);if(document.fonts)document.fonts.ready.then(send);
+ if(window.ResizeObserver)new ResizeObserver(send).observe(document.body);})();
 </script>
 </body>
 </html>
