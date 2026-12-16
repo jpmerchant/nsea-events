@@ -338,6 +338,14 @@ $('#dl').addEventListener('click',()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'}));a.download='nsea-swim-filtered.ics';document.body.appendChild(a);a.click();a.remove();
 });
 loadHash();updSub();render();
+// Shown inside the beta site (beta.nseaswimteam.com /meets/calendar/, jp Dec 16 2026): tell the page how tall the
+// calendar is so it never scrolls inside a box, and open plain links in the main window rather than in the frame.
+if(window.self!==window.top){
+  const tell=()=>{try{parent.postMessage({type:'nsea-calendar-height',height:document.documentElement.scrollHeight},'*')}catch(e){}};
+  try{new ResizeObserver(tell).observe(document.body)}catch(e){}
+  addEventListener('load',tell);tell();
+  document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[href]');if(!a||a.target||a.hasAttribute('download'))return;const h=a.getAttribute('href')||'';if(!h||h[0]==='#'||/^(javascript|mailto|tel|blob|data|webcal):/i.test(h))return;a.target='_top'},true);
+}
 </script>
 </body>
 </html>
